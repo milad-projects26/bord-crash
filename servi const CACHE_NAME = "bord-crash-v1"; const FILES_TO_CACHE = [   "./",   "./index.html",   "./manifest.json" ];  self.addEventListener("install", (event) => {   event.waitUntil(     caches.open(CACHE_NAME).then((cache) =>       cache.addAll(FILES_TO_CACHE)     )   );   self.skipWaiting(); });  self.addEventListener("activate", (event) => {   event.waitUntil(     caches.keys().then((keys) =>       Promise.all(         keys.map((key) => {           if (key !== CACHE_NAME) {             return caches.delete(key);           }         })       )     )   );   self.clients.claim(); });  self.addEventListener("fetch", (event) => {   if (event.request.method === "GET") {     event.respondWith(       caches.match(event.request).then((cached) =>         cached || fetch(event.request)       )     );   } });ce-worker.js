@@ -39,3 +39,12 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("BORD Crash is ready"))
+      .catch((error) => console.error("Service Worker Error:", error));
+  });
+}
+</script>
