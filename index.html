@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080f1e">
+<title>BORD | سامانه مدیریت پروژه</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080f1e;color:#f1f5f9;font-family:Tahoma,Arial,sans-serif}
+header{background:#111c30;padding:25px;text-align:center;border-bottom:1px solid #263750}
+header h1{margin:0;color:#38bdf8;font-size:32px}
+header p{color:#94a3b8}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#101b2e}
+button{border:0;border-radius:9px;padding:13px;background:#0284c7;color:white;font-weight:bold;cursor:pointer;font-family:inherit}
+nav button{white-space:nowrap}
+button:hover{background:#0369a1}
+input,select{width:100%;padding:13px;margin:8px 0;background:#17263d;color:white;border:1px solid #334761;border-radius:9px;font-family:inherit}
+.card{background:#111d31;border:1px solid #263750;border-radius:15px;padding:18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{background:#17263d;padding:18px;border-radius:12px;color:#94a3b8}
+.stat strong{display:block;color:#38bdf8;font-size:22px;margin-top:12px}
+h2,h3{color:#7dd3fc}
+label{color:#cbd5e1;font-size:13px}
+.hidden{display:none}
+.project{background:#17263d;border:1px solid #334761;padding:15px;border-radius:12px;margin:12px 0}
+.project p{color:#cbd5e1;overflow-wrap:anywhere}
+.tag{color:#4ade80}
+.danger{background:#dc2626}
+footer{text-align:center;color:#64748b;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>BORD | بــرد</h1>
+<p>سامانه هوشمند مدیریت پروژه، همکاری و درآمد</p>
+</header>
+<nav>
+<button onclick="showPage('home')">داشبورد</button>
+<button onclick="showPage('projects')">پروژه‌ها</button>
+<button onclick="showPage('finance')">امور مالی</button>
+<button onclick="showPage('partners')">همکاران</button>
+<button onclick="showPage('reports')">گزارش‌ها</button>
+</nav>
+<main style="max-width:1100px;margin:auto;padding:18px">
+<section id="home">
+<h2>داشبورد مدیریت</h2>
+<div class="grid">
+<div class="stat">کل پروژه‌ها<strong id="total">۰</strong></div>
+<div class="stat">پروژه‌های فعال<strong id="active">۰</strong></div>
+<div class="stat">مجموع قراردادها<strong id="money">۰</strong></div>
+<div class="stat">سود تخمینی<strong id="profit">۰</strong></div>
+</div>
+<div class="card">
+<h3>به سامانه برد خوش آمدید</h3>
+<p>مدیریت پروژه‌ها، همکاران، هزینه‌ها و درآمد در یک محیط یکپارچه.</p>
+<button onclick="showPage('projects')">ثبت پروژه جدید</button>
+</div>
+</section>
+<section id="projects" class="hidden">
+<h2>مدیریت پروژه‌ها</h2>
+<div class="card">
+<h3>ثبت پروژه جدید</h3>
+<label>عنوان پروژه</label><input id="pname" placeholder="نام پروژه">
+<label>نام کارفرما</label><input id="client" placeholder="نام کارفرما">
+<label>نام همکار</label><input id="partner" placeholder="نام همکار">
+<label>مبلغ کل قرارداد (تومان)</label><input id="amount" type="number" min="1" placeholder="مبلغ قرارداد">
+<label>هزینه اجرای پروژه (تومان)</label><input id="cost" type="number" min="0" placeholder="هزینه اجرا">
+<label>وضعیت پروژه</label>
+<select id="status"><option>فعال</option><option>در انتظار</option><option>تکمیل شده</option></select>
+<button onclick="addProject()">ثبت پروژه</button>
+</div>
+<h3>فهرست پروژه‌ها</h3><div id="list"></div>
+</section>
+<section id="finance" class="hidden">
+<h2>مدیریت مالی</h2>
+<div class="card">
+<h3>محاسبه سود و سهم شراکت</h3>
+<label>مبلغ قرارداد</label><input id="fmoney" type="number" min="1" placeholder="مبلغ کل">
+<label>هزینه‌ها</label><input id="fcost" type="number" min="0" placeholder="مجموع هزینه‌ها">
+<label>درصد سهم شما</label><input id="share" type="number" min="0" max="100" value="50">
+<button onclick="calculate()">محاسبه سود</button><div id="result"></div>
+</div>
+</section>
+<section id="partners" class="hidden">
+<h2>مدیریت همکاران</h2>
+<div class="card">
+<label>نام همکار</label><input id="newpartner" placeholder="نام و نام خانوادگی">
+<label>شماره تماس</label><input id="phone" placeholder="شماره تماس">
+<label>تخصص</label><input id="skill" placeholder="تخصص همکار">
+<button onclick="addPartner()">ثبت همکار</button>
+</div>
+<div id="partnerlist"></div>
+</section>
+<section id="reports" class="hidden">
+<h2>گزارش‌های مدیریتی</h2>
+<div class="card">
+<p>تعداد پروژه‌ها: <b id="rtotal">۰</b></p>
+<p>پروژه‌های فعال: <b id="ractive">۰</b></p>
+<p>مجموع قراردادها: <b id="rmoney">۰</b> تومان</p>
+<p>سود تخمینی: <b id="rprofit">۰</b> تومان</p>
+<button onclick="exportData()">دریافت نسخه پشتیبان</button>
+</div>
+</section>
+</main>
+<footer>BORD © 2026 | مدیریت هوشمند پروژه و همکاری</footer>
+<script>
+let projects=JSON.parse(localStorage.getItem('bord_projects')||'[]');
+let partners=JSON.parse(localStorage.getItem('bord_partners')||'[]');
+
+function save(){
+  localStorage.setItem('bord_projects',JSON.stringify(projects));
+  localStorage.setItem('bord_partners',JSON.stringify(partners));
+}
+function showPage(id){
+  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  update();
+}
+function money(n){return Number(n||0).toLocaleString('fa-IR');}
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function addProject(){
+  let name=document.getElementById('pname').value.trim();
+  let client=document.getElementById('client').value.trim();
+  let partner=document.getElementById('partner').value.trim();
+  let amount=Number(document.getElementById('amount').value);
+  let cost=Number(document.getElementById('cost').value);
+  let status=document.getElementById('status').value;
+  if(!name||!client||!partner||!Number.isFinite(amount)||amount<=0||!Number.isFinite(cost)||cost<0){
+    alert('اطلاعات پروژه را کامل و درست وارد کنید');return;
+  }
+  projects.push({name,client,partner,amount,cost,status});
+  save();
+  ['pname','client','partner','amount','cost'].forEach(id=>document.getElementById(id).value='');
+  update();alert('پروژه با موفقیت ثبت شد');
+}
+function deleteProject(i){
+  if(confirm('این پروژه حذف شود؟')){projects.splice(i,1);save();update();}
+}
+function calculate(){
+  let amount=Number(document.getElementById('fmoney').value);
+  let cost=Number(document.getElementById('fcost').value);
+  let share=Number(document.getElementById('share').value);
+  if(!Number.isFinite(amount)||amount<=0||!Number.isFinite(cost)||cost<0||!Number.isFinite(share)||share<0||share>100){
+    alert('مقادیر را بررسی کنید');return;
+  }
+  let profit=amount-cost, mine=profit*share/100;
+  document.getElementById('result').innerHTML=
+    '<div class="card"><p>سود خالص: '+money(profit)+' تومان</p><p>سهم شما: '+money(mine)+' تومان</p><p>سهم شریک: '+money(profit-mine)+' تومان</p></div>';
+}
+function addPartner(){
+  let name=document.getElementById('newpartner').value.trim();
+  let phone=document.getElementById('phone').value.trim();
+  let skill=document.getElementById('skill').value.trim();
+  if(!name||!phone||!skill){alert('همه اطلاعات را وارد کنید');return;}
+  partners.push({name,phone,skill});save();
+  ['newpartner','phone','skill'].forEach(id=>document.getElementById(id).value='');
+  update();alert('همکار ثبت شد');
+}
+function deletePartner(i){
+  if(confirm('این همکار حذف شود؟')){partners.splice(i,1);save();update();}
+}
+function update(){
+  let total=projects.length;
+  let active=projects.filter(p=>p.status==='فعال').length;
+  let amount=projects.reduce((s,p)=>s+Number(p.amount||0),0);
+  let profit=projects.reduce((s,p)=>s+Number(p.amount||0)-Number(p.cost||0),0);
+  document.getElementById('total').textContent=money(total);
+  document.getElementById('active').textContent=money(active);
+  document.getElementById('money').textContent=money(amount);
+  document.getElementById('profit').textContent=money(profit);
+  document.getElementById('rtotal').textContent=money(total);
+  document.getElementById('ractive').textContent=money(active);
+  document.getElementById('rmoney').textContent=money(amount);
+  document.getElementById('rprofit').textContent=money(profit);
+  document.getElementById('list').innerHTML=projects.length?
+    projects.map((p,i)=>'<div class="project"><h3>'+escapeHTML(p.name)+'</h3><p>کارفرما: '+escapeHTML(p.client)+'</p><p>همکار: '+escapeHTML(p.partner)+'</p><p>مبلغ: '+money(p.amount)+' تومان</p><p>هزینه: '+money(p.cost)+' تومان</p><p>سود: '+money(p.amount-p.cost)+' تومان</p><p class="tag">وضعیت: '+escapeHTML(p.status)+'</p><button class="danger" onclick="deleteProject('+i+')">حذف پروژه</button></div>').join(''):
+    '<p>هنوز پروژه‌ای ثبت نشده است.</p>';
+  document.getElementById('partnerlist').innerHTML=partners.length?
+    partners.map((p,i)=>'<div class="project"><h3>'+escapeHTML(p.name)+'</h3><p>شماره تماس: '+escapeHTML(p.phone)+'</p><p>تخصص: '+escapeHTML(p.skill)+'</p><button class="danger" onclick="deletePartner('+i+')">حذف همکار</button></div>').join(''):
+    '<p>هنوز همکاری ثبت نشده است.</p>';
+}
+function exportData(){
+  let data={projects,partners};
+  let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  let url=URL.createObjectURL(blob);
+  let a=document.createElement('a');a.href=url;a.download='BORD-backup.json';
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+update();
+</script>
+</body>
+</html>
